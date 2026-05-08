@@ -1,0 +1,9 @@
+{
+  "name": "Bingo Matemático - Series y Taylor",
+  "short_name": "Bingo Series",
+  "start_url": ".",
+  "display": "fullscreen",
+  "background_color": "#13071f",
+  "theme_color": "#13071f",
+  "icons": []
+}

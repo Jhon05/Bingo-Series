@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#13071f" />
+  <title>Bingo Matemático · Series de Potencias y Taylor</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']], processEscapes: true },
+      svg: { fontCache: 'global' },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="needs-fullscreen">
+
+  <div id="launchFullscreenGate" class="launch-fullscreen-gate" role="dialog" aria-modal="true">
+    <div class="launch-card">
+      <div class="launch-orb">B</div>
+      <div class="eyebrow">Modo pantalla completa desde el inicio</div>
+      <h1>BINGO SERIES</h1>
+      <p>Antes de iniciar, activa el modo pantalla completa. Así el juego se adapta a la resolución del dispositivo y evita que la interfaz se corte.</p>
+      <button id="launchFullBtn" class="btn primary wide">Abrir juego en pantalla completa</button>
+      <div class="launch-note">En algunos navegadores se necesita tocar este botón porque el modo fullscreen requiere una acción del usuario.</div>
+    </div>
+  </div>
+
+  <div id="clockBadge" class="clock-badge"><span></span><b id="clockText">--:--:--</b></div>
+
+  <section id="lockScreen" class="screen active lock-screen">
+    <div class="hero-card">
+      <div class="hero-glow one"></div>
+      <div class="hero-glow two"></div>
+      <div class="eyebrow">Proyecto para GitHub Pages · Bingo académico</div>
+      <h1>BINGO SERIES<br><span>Power Series & Taylor</span></h1>
+      <p class="lead">Un bingo 3D en pantalla completa permanente. Cada balota es una pregunta; el cartón muestra solo símbolos. Al salir una balota brillan exactamente 5 símbolos candidatos. El estudiante revisa solo esos 5, abre sus 6 respuestas internas y elige una. También puede ocurrir que la pregunta no esté en el cartón, por eso existe el botón “No está la pregunta en mi cartón”. El diseño se adapta a escritorio, tablet y celular.</p>
+      <div class="hero-grid">
+        <div class="glass-panel lock-panel">
+          <h2>Acceso docente</h2>
+          <p>Ingrese la clave docente para configurar la partida, seleccionar temas y activar el modo seguro.</p>
+          <div class="input-row">
+            <input id="teacherPassword" type="password" inputmode="numeric" placeholder="****" aria-label="Contraseña docente" autocomplete="off" />
+            <button id="unlockBtn" class="btn primary">Entrar</button>
+          </div>
+          <div id="lockError" class="error"></div>
+          <p class="micro">La clave docente es privada. No se comparte con estudiantes.</p>
+        </div>
+        <div class="glass-panel cover-math latex">
+          <div class="mini-label">Semana 14–16</div>
+          \[\sum_{n=0}^{\infty}a_n(x-c)^n\]
+          \[f(x)=\sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x-a)^n\]
+          <div class="topic-pills">
+            <span>Series de potencias</span><span>Series de Taylor</span><span>Aproximación</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="setupScreen" class="screen setup-screen">
+    <div class="setup-card">
+      <header class="setup-header">
+        <div>
+          <div class="eyebrow">Configuración de actividad</div>
+          <h2>Bingo de Series de Potencias, Taylor y Aproximación</h2>
+        </div>
+        <button id="backLockBtn" class="btn subtle">Volver</button>
+      </header>
+      <div class="setup-layout">
+        <article class="glass-panel">
+          <h3>Temas del cronograma</h3>
+          <div id="topicChoices" class="topic-list"></div>
+          <p class="note">Cada tema activa balotas con preguntas de cálculo, verdadero/falso, concepto, fórmula y aproximación.</p>
+        </article>
+        <article class="glass-panel">
+          <h3>Jugadores o equipos</h3>
+          <label for="playerCount">Número de cartones</label>
+          <select id="playerCount">
+            <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          </select>
+          <div id="playersConfig" class="players-config"></div>
+        </article>
+        <article class="glass-panel">
+          <h3>Reglas de partida</h3>
+          <label for="timeSelect">Tiempo por balota</label>
+          <select id="timeSelect">
+            <option value="45">45 segundos</option>
+            <option value="60" selected>60 segundos</option>
+            <option value="90">90 segundos</option>
+            <option value="120">120 segundos</option>
+          </select>
+          <label for="levelSelect">Nivel</label>
+          <select id="levelSelect">
+            <option value="medio" selected>Medio · pistas disponibles</option>
+            <option value="reto">Reto · menos pistas</option>
+            <option value="examen">Examen · sin pistas</option>
+          </select>
+          <div class="rule-card">
+            <b>Objetivo:</b> el juego se abre y permanece en pantalla completa. Al iniciar, el juego elige 3 figuras que ocupan 15 casillas del cartón. El estudiante debe completar una figura de 8 balotas y una figura de 7 balotas; entre las dos suma 15 balotas del cartón. En cada balota solo brillan 5 símbolos candidatos; cada símbolo tiene 6 respuestas posibles y solo se puede elegir una. Si ninguna opción corresponde, el estudiante debe elegir “No está la pregunta en mi cartón”.
+          </div>
+          <button id="startGameBtn" class="btn primary wide">Iniciar en pantalla completa</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <main id="gameScreen" class="game hidden">
+    <header class="game-topbar">
+      <div class="brand-mark">B</div>
+      <div>
+        <div class="mini-title">Bingo Matemático · Semanas 14, 15 y 16</div>
+        <div id="activeTopics" class="top-subtitle">Series de Potencias · Taylor · Aproximación</div>
+      </div>
+      <div class="top-actions">
+        <button id="teacherPanelBtn" class="btn gold small">🔐 Docente</button>
+        <button id="finishBtn" class="btn danger small">⚑ Finalizar</button>
+      </div>
+    </header>
+
+    <section class="game-layout">
+      <aside class="left-panel glass-panel">
+        <div class="ball-machine">
+          <div class="machine-top">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div id="currentBall" class="current-ball">?</div>
+          <div id="ballCaption" class="ball-caption">Presiona “Sacar balota”</div>
+        </div>
+
+        <div class="control-card">
+          <h3>Control de juego</h3>
+          <div class="info-line"><span>Turno</span><b id="turnPlayer">Jugador 1</b></div>
+          <div class="info-line"><span>Tiempo por balota</span><b id="timerText">--</b></div>
+          <div class="info-line"><span>Tiempo total</span><b id="globalTimerText">01:00:00</b></div>
+          <div class="timer-bar"><i id="timerFill"></i></div>
+          <button id="drawBallBtn" class="btn primary wide">🎱 Sacar balota</button>
+          <button id="noCardBtn" class="btn subtle wide hidden" disabled>🚫 No está la pregunta en mi cartón</button>
+          <button id="hintBtn" class="btn subtle wide" disabled>💡 Mostrar pista</button>
+          <button id="pauseTimeBtn" class="btn gold wide" disabled>⏸ Detener tiempo para pensar</button>
+          <button id="continueBtn" class="btn success wide hidden">Continuar al siguiente turno</button>
+        </div>
+
+        <div class="security-card">
+          <h3>Modo seguro</h3>
+          <p>Registra únicamente intentos críticos: pantallazo/impresión, cambio de ventana, Escape, minimización o salida de pantalla completa. Cada intento bloquea el juego y exige contraseña docente. Al tercer intento se anula la partida.</p>
+          <div id="securityLog" class="security-log">Sin eventos.</div>
+        </div>
+      </aside>
+
+      <section class="center-panel">
+        <div class="question-shell glass-panel">
+          <div class="question-head">
+            <div>
+              <div id="questionMeta" class="eyebrow">Balota matemática</div>
+              <h2 id="questionTitle">Pregunta de bingo</h2>
+            </div>
+            <div id="questionType" class="type-badge">---</div>
+          </div>
+          <div id="questionPrompt" class="question-prompt latex">
+            Saca una balota para iniciar. Cuando aparezca la pregunta, brillarán exactamente 5 símbolos candidatos del cartón activo. Toca solo esos símbolos, revisa sus 6 respuestas y elige una sola.
+          </div>
+          <div id="hintBox" class="hint-box hidden"></div>
+          <div id="feedbackBox" class="feedback-box hidden"></div>
+        </div>
+
+        <div class="bingo-area glass-panel">
+          <div class="bingo-top">
+            <div>
+              <div class="eyebrow">Cartón activo</div>
+              <h2 id="cardTitle">Jugador 1</h2>
+            </div>
+            <div class="score-badge"><span>Nota actual</span><b id="scoreText">0.00</b></div>
+          </div>
+          <div class="bingo-word"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+          <div class="card-help">En cada turno solo se activan 5 símbolos brillantes. Toca uno de esos 5, mira sus 6 respuestas internas y elige una sola.</div>
+          <div id="bingoCard" class="bingo-card bingo-card-3d" aria-label="Cartón de bingo 3D"></div>
+        </div>
+      </section>
+
+      <aside class="right-panel glass-panel">
+        <h3>Jugadores</h3>
+        <div id="playersPanel" class="players-panel"></div>
+        <h3>Figuras de bingo</h3>
+        <div id="patternsPanel" class="patterns-panel"></div>
+        <h3>Historial de balotas</h3>
+        <div id="drawHistory" class="draw-history">Aún no hay balotas.</div>
+      </aside>
+    </section>
+  </main>
+
+
+  <div id="cellModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card cell-modal">
+      <header class="modal-head">
+        <h2>Símbolo candidato del cartón activo</h2>
+        <button id="closeCellModal" class="xbtn">×</button>
+      </header>
+      <div id="cellModalContent" class="cell-modal-content"></div>
+      <div class="modal-actions cell-actions">
+        <button id="markCellBtn" class="btn primary wide">Marcar esta casilla</button>
+        <button id="closeCellModalBottom" class="btn subtle wide">Seguir observando</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="teacherModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card teacher-modal">
+      <header class="modal-head">
+        <h2>Ventana docente</h2>
+        <button id="closeTeacherModal" class="xbtn">×</button>
+      </header>
+      <div class="teacher-grid">
+        <button id="forceReportBtn" class="btn primary wide">Generar reporte</button>
+        <button id="resetBallBtn" class="btn subtle wide">Saltar balota actual</button>
+        <button id="voidQuizBtn" class="btn danger wide">Anular partida</button>
+        <button id="resumeFullscreenBtn" class="btn gold wide">Volver a pantalla completa</button>
+      </div>
+      <p class="note">La anulación docente deja la nota en cero y registra la razón en el informe.</p>
+    </div>
+  </div>
+
+  <div id="reportModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card report-modal">
+      <header class="modal-head">
+        <h2>Informe de partida</h2>
+        <button id="closeReportBtn" class="xbtn">×</button>
+      </header>
+      <div id="reportContent" class="report-content"></div>
+      <div class="modal-actions">
+        <button id="downloadPdfBtn" class="btn primary">Descargar PDF</button>
+        <button id="downloadJsonBtn" class="btn subtle">Descargar datos JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fullscreenBlock" class="fullscreen-block hidden">
+    <div class="fullscreen-box">
+      <div class="eyebrow">Modo seguro del quiz</div>
+      <h2>Pantalla completa requerida</h2>
+      <h2 id="securityOverlayTitle">Juego bloqueado por seguridad</h2>
+      <p>La partida debe permanecer siempre en pantalla completa. Si se detecta un intento crítico, el juego queda bloqueado y solo el docente puede desbloquearlo con su contraseña privada.</p>
+      <div class="security-attempt-box">Intentos críticos: <b id="securityAttemptCounter">0/3</b></div>
+      <input id="securityTeacherPassword" class="security-pass-input" type="password" inputmode="numeric" placeholder="****" aria-label="Contraseña docente" autocomplete="off" />
+      <div id="securityUnlockError" class="error"></div>
+      <button id="fullscreenReturnBtn" class="btn primary wide">Desbloquear y regresar a pantalla completa</button>
+      <button id="securityUnlockBtn" class="btn gold wide">Validar contraseña docente</button>
+    </div>
+  </div>
+
+  <template id="confettiTemplate"><span class="confetti"></span></template>
+  <script src="app.js"></script>
+</body>
+</html>
